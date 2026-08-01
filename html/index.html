@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>jrmy_peds</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app" id="app" aria-hidden="true" hidden>
+        <div class="petals" id="petals" aria-hidden="true"></div>
+
+        <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" tabindex="-1">
+            <span class="corner corner--tl" aria-hidden="true"></span>
+            <span class="corner corner--tr" aria-hidden="true"></span>
+            <span class="corner corner--bl" aria-hidden="true"></span>
+            <span class="corner corner--br" aria-hidden="true"></span>
+
+            <header class="header">
+                <div class="brand">
+                    <div class="brand__avatar">
+                        <img src="assets/jaramiyo-avatar.webp" alt="Jaramiyo" width="180" height="180">
+                        <span class="brand__status" aria-hidden="true"></span>
+                    </div>
+                    <div class="brand__copy">
+                        <div class="brand__eyebrow">
+                            <span class="badge" id="modeBadge"></span>
+                            <span class="brand__name" id="playerName"></span>
+                        </div>
+                        <h1 id="panelTitle">Mis personajes</h1>
+                        <p id="panelSubtitle">Elige quién quieres ser hoy</p>
+                    </div>
+                </div>
+
+                <div class="header__actions">
+                    <span class="keyboard-hint" data-i18n="keyboard_hint">ESC para cerrar</span>
+                    <button class="icon-button" id="soundButton" type="button" aria-label="Desactivar sonidos"></button>
+                    <button class="icon-button icon-button--close" id="closeButton" type="button" aria-label="Cerrar" data-icon="x"></button>
+                </div>
+            </header>
+
+            <main class="main">
+                <section class="view view--player" id="playerView" aria-labelledby="collectionTitle">
+                    <div class="player-toolbar">
+                        <div class="player-toolbar__copy">
+                            <span class="section-kicker" data-i18n="collection_hint">Tus peds están vinculados a este personaje.</span>
+                            <h2 id="collectionTitle" data-i18n="player_title">Mis personajes</h2>
+                        </div>
+                        <button class="button button--secondary restore-button" id="restoreButton" type="button">
+                            <span class="button__icon" data-icon="rotateCcw"></span>
+                            <span data-i18n="restore">Restaurar personaje</span>
+                        </button>
+                    </div>
+
+                    <div class="collection-bar">
+                        <label class="search-control" for="pedSearch">
+                            <span class="search-control__icon" data-icon="search"></span>
+                            <input id="pedSearch" type="search" autocomplete="off" data-i18n-placeholder="search_peds" placeholder="Buscar por nombre o modelo...">
+                        </label>
+                        <div class="filter-chips" id="pedFilters" role="group" aria-label="Filtros" data-i18n-aria-label="filters">
+                            <button class="chip is-active" type="button" data-filter="all" data-i18n="all" aria-pressed="true">Todos</button>
+                            <button class="chip" type="button" data-filter="gta" data-i18n="gta" aria-pressed="false">GTA V</button>
+                            <button class="chip" type="button" data-filter="custom" data-i18n="custom" aria-pressed="false">Custom</button>
+                        </div>
+                    </div>
+
+                    <div class="ped-grid" id="pedGrid"></div>
+
+                    <div class="empty-state" id="playerEmpty" hidden>
+                        <img src="assets/jaramiyo-boot.webp" alt="" width="1254" height="1254">
+                        <div>
+                            <h2 data-i18n="empty_title">Tu colección está esperando</h2>
+                            <p data-i18n="empty_text">Cuando un administrador te entregue un ped, aparecerá aquí.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view view--admin" id="adminView" aria-labelledby="adminSectionTitle">
+                    <div class="admin-topbar">
+                        <div class="stats" id="stats">
+                            <div class="stat-card">
+                                <span class="stat-card__icon" data-icon="users"></span>
+                                <span><strong id="statPlayers">0</strong><small data-i18n="stat_players">Personas</small></span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-card__icon stat-card__icon--rose" data-icon="pawPrint"></span>
+                                <span><strong id="statPeds">0</strong><small data-i18n="stat_peds">Peds activos</small></span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-card__icon stat-card__icon--green" data-icon="circleCheck"></span>
+                                <span><strong id="statSelected">0</strong><small data-i18n="stat_selected">Seleccionados</small></span>
+                            </div>
+                        </div>
+                        <button class="button button--primary" id="newGrantButton" type="button">
+                            <span class="button__icon" data-icon="userPlus"></span>
+                            <span data-i18n="new_grant">Entregar ped</span>
+                        </button>
+                    </div>
+
+                    <div class="admin-layout">
+                        <aside class="player-list-card">
+                            <div class="card-heading">
+                                <div>
+                                    <span class="section-kicker" data-i18n="connected">Conectados</span>
+                                    <h2 data-i18n="online_players">Jugadores conectados</h2>
+                                </div>
+                                <span class="live-dot" aria-hidden="true"></span>
+                            </div>
+                            <label class="search-control search-control--compact" for="playerSearch">
+                                <span class="search-control__icon" data-icon="search"></span>
+                                <input id="playerSearch" type="search" autocomplete="off" data-i18n-placeholder="search_players" placeholder="Buscar jugador...">
+                            </label>
+                            <div class="online-list" id="onlineList"></div>
+                        </aside>
+
+                        <section class="assignment-card" aria-labelledby="adminSectionTitle">
+                            <div class="assignment-card__header">
+                                <div>
+                                    <span class="section-kicker" data-i18n="assignments">Peds entregados</span>
+                                    <h2 id="adminSectionTitle" data-i18n="assignments">Peds entregados</h2>
+                                </div>
+                                <button class="icon-button icon-button--small" id="refreshButton" type="button" aria-label="Actualizar"></button>
+                            </div>
+                            <div class="assignment-tools">
+                                <label class="search-control" for="assignmentSearch">
+                                    <span class="search-control__icon" data-icon="search"></span>
+                                    <input id="assignmentSearch" type="search" autocomplete="off" data-i18n-placeholder="search_assignments" placeholder="Buscar jugador, nombre o modelo...">
+                                </label>
+                                <div class="filter-chips filter-chips--admin" id="assignmentFilters" role="group" aria-label="Filtros" data-i18n-aria-label="filters">
+                                    <button class="chip is-active" type="button" data-filter="all" data-i18n="all" aria-pressed="true">Todos</button>
+                                    <button class="chip" type="button" data-filter="online" data-i18n="connected" aria-pressed="false">Conectados</button>
+                                    <button class="chip" type="button" data-filter="selected" data-i18n="selected" aria-pressed="false">Seleccionados</button>
+                                </div>
+                            </div>
+                            <div class="assignment-list" id="assignmentList"></div>
+                            <div class="admin-empty" id="adminEmpty" hidden>
+                                <img src="assets/jaramiyo-dev.webp" alt="" width="1254" height="1254">
+                                <p data-i18n="no_assignments">Todavía no hay peds entregados.</p>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer">
+                <span><span class="footer__spark" data-icon="sparkles"></span><span data-i18n="powered_by">Jaramiyo</span></span>
+                <span class="footer__version">jrmy_peds · v1.0.0</span>
+            </footer>
+        </section>
+
+        <div class="modal-layer" id="editorLayer" aria-hidden="true">
+            <button class="modal-backdrop" type="button" tabindex="-1" aria-label="Cerrar"></button>
+            <section class="modal modal--editor" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle" tabindex="-1">
+                <header class="modal__header">
+                    <div class="modal__mark"><span data-icon="userPlus"></span></div>
+                    <div>
+                        <span class="section-kicker" data-i18n="admin_badge">Administrador</span>
+                        <h2 id="editorTitle" data-i18n="grant_title">Entregar un ped</h2>
+                    </div>
+                    <button class="icon-button icon-button--small modal-close" type="button" aria-label="Cerrar" data-icon="x"></button>
+                </header>
+
+                <form class="editor-form" id="editorForm">
+                    <div class="editor-fields">
+                        <label class="field" id="targetField">
+                            <span class="field__label" data-i18n="recipient">Destinatario</span>
+                            <select id="targetSelect" required></select>
+                            <small data-i18n="recipient_hint">Selecciona un jugador conectado.</small>
+                        </label>
+
+                        <div class="field-row">
+                            <label class="field">
+                                <span class="field__label" data-i18n="visible_name">Nombre visible</span>
+                                <input id="labelInput" type="text" maxlength="80" autocomplete="off" required data-i18n-placeholder="visible_name_placeholder" placeholder="Ej. Momo Café">
+                            </label>
+                            <label class="field" id="modelField">
+                                <span class="field__label" data-i18n="model_name">Modelo del ped</span>
+                                <input id="modelInput" class="mono-input" type="text" maxlength="64" autocomplete="off" spellcheck="false" required data-i18n-placeholder="model_placeholder" placeholder="Ej. a_f_y_business_01">
+                            </label>
+                        </div>
+
+                        <small class="form-hint" id="modelHint" data-i18n="model_hint">Se comprobará en el cliente del destinatario antes de guardarlo.</small>
+
+                        <fieldset class="field fieldset">
+                            <legend class="field__label" data-i18n="ped_type">Tipo de ped</legend>
+                            <div class="segment" id="kindSegment">
+                                <label class="segment__option is-active">
+                                    <input type="radio" name="pedKind" value="custom" checked>
+                                    <span data-i18n="custom">Custom</span>
+                                </label>
+                                <label class="segment__option">
+                                    <input type="radio" name="pedKind" value="gta">
+                                    <span data-i18n="gta">GTA V</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <label class="field">
+                            <span class="field__label" data-i18n="image_url">Imagen de portada</span>
+                            <input id="imageInput" type="url" maxlength="512" autocomplete="off" spellcheck="false" data-i18n-placeholder="image_placeholder" placeholder="https://... o nui://...">
+                            <small data-i18n="image_hint">Opcional. Usa una URL HTTPS o una ruta nui://.</small>
+                        </label>
+
+                        <label class="field">
+                            <span class="field__label" data-i18n="notes">Nota</span>
+                            <textarea id="notesInput" maxlength="220" rows="3" data-i18n-placeholder="notes_placeholder" placeholder="Detalle breve para reconocerlo..."></textarea>
+                        </label>
+                    </div>
+
+                    <aside class="editor-preview">
+                        <span class="section-kicker" data-i18n="preview">Vista previa</span>
+                        <div class="preview-image">
+                            <img id="previewImage" src="assets/jaramiyo-boot.webp" alt="" width="1254" height="1254">
+                            <span class="preview-image__tag" id="previewKind">Custom</span>
+                        </div>
+                        <h3 id="previewLabel">Momo Café</h3>
+                        <code id="previewModel">a_f_y_business_01</code>
+                    </aside>
+
+                    <div class="modal__actions">
+                        <button class="button button--ghost modal-cancel" type="button" data-i18n="cancel">Cancelar</button>
+                        <button class="button button--primary" id="saveButton" type="submit">
+                            <span class="button__icon" data-icon="check"></span>
+                            <span id="saveButtonText" data-i18n="deliver">Entregar ped</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <div class="modal-layer" id="confirmLayer" aria-hidden="true">
+            <button class="modal-backdrop" type="button" tabindex="-1" aria-label="Cerrar"></button>
+            <section class="modal modal--confirm" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText" tabindex="-1">
+                <div class="confirm-icon"><span data-icon="triangleAlert"></span></div>
+                <h2 id="confirmTitle" data-i18n="delete_title">¿Retirar este ped?</h2>
+                <p id="confirmText"></p>
+                <div class="modal__actions modal__actions--center">
+                    <button class="button button--ghost confirm-cancel" type="button" data-i18n="cancel">Cancelar</button>
+                    <button class="button button--danger" id="confirmDeleteButton" type="button">
+                        <span class="button__icon" data-icon="trash2"></span>
+                        <span data-i18n="delete_confirm">Sí, retirar</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
